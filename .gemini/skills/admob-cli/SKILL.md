@@ -16,8 +16,9 @@ All commands return **JSON by default**. Do NOT add `--json` unless necessary.
 - `admob ad-unit create <app_name> --format <BANNER|INTERSTITIAL|REWARDED|REWARDED_INTERSTITIAL|NATIVE|APP_OPEN> --name <display_name>`: Create a new ad unit for an app.
 
 ### 3. Revenue and Performance Analysis
-- `admob report network <account_name> --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD>`: Get consolidated revenue and performance metrics.
-- `admob report mediation <account_name> --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD>`: Analyze mediation performance.
+- **Important**: To check actual revenue (Estimated Earnings), you MUST use the mediation report rather than the network report for accuracy.
+- `admob report network <account_name> --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD> [--dimensions <list>] [--metrics <list>]`: Get consolidated revenue and performance metrics.
+- `admob report mediation <account_name> --start-date <YYYY-MM-DD> --end-date <YYYY-MM-DD> [--dimensions <list>] [--metrics <list>]`: Analyze mediation performance and accurately check revenue.
 
 ### 4. Workflow Examples
 - **Setup New App & Integrate**: 

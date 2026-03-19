@@ -68,13 +68,20 @@ admob ad-unit create accounts/pub-XXXXXXXXXXXXXXXX/apps/YYYYYYYYYYYY --format IN
 admob mediation list accounts/pub-XXXXXXXXXXXXXXXX
 ```
 
-### 수익 리포트
+### 네트워크 리포트
 ```bash
-# 네트워크 리포트
 admob report network accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15
 
-# 미디에이션 리포트
+# 디멘션과 메트릭 직접 지정
+admob report network accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15 --dimensions DATE,APP --metrics ESTIMATED_EARNINGS
+```
+
+### 미디에이션 리포트 (실제 수익 확인 권장)
+```bash
 admob report mediation accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15
+
+# 디멘션과 메트릭 직접 지정
+admob report mediation accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15 --dimensions MONTH,AD_SOURCE --metrics ESTIMATED_EARNINGS
 ```
 
 ## Gemini CLI Skill 등록

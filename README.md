@@ -63,11 +63,20 @@ admob mediation list accounts/pub-XXXXXXXXXXXXXXXX
 
 ### Revenue Reports
 ```bash
-# Network Report
-admob report network accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15
+### Network Report
+```bash
+admob report network accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-01-01 --end-date 2024-01-31
 
-# Mediation Report
-admob report mediation accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-03-01 --end-date 2024-03-15
+# With custom dimensions and metrics
+admob report network accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-01-01 --end-date 2024-01-31 --dimensions DATE,APP --metrics ESTIMATED_EARNINGS
+```
+
+### Mediation Report (Recommended for Revenue Tracking)
+```bash
+admob report mediation accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-01-01 --end-date 2024-01-31
+
+# With custom dimensions and metrics
+admob report mediation accounts/pub-XXXXXXXXXXXXXXXX --start-date 2024-01-01 --end-date 2024-01-31 --dimensions MONTH,AD_SOURCE --metrics ESTIMATED_EARNINGS
 ```
 
 ## Gemini CLI Skill Registration

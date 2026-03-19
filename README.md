@@ -12,7 +12,7 @@ A command-line tool to interact with the Google AdMob API. It can be integrated 
 ## Installation
 
 ```bash
-npm install -g .
+npm install -g admob-cli
 ```
 
 ## Authentication Setup

@@ -10,7 +10,7 @@ Google AdMob API를 CLI에서 편리하게 사용하기 위한 도구입니다. 
 ## 설치
 
 ```bash
-npm install -g .
+npm install -g admob-cli
 ```
 
 ## 인증 설정 (필수)

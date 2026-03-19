@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import chalk from 'chalk';
 
 export function registerMediationCommands(program: Command) {
-  const mediationCmd = program.command('mediation').description('AdMob Mediation management');
+  const mediationCmd = program.command('mediation').description('Manage AdMob mediation groups');
 
   mediationCmd
     .command('list <parent>')

@@ -7,13 +7,13 @@ import chalk from 'chalk';
 import inquirer from 'inquirer';
 
 export function registerAuthCommands(program: Command) {
-  const authCmd = program.command('auth').description('Authentication management');
+  const authCmd = program.command('auth').description('Manage authentication');
 
   authCmd
     .command('setup')
-    .description('Interactive setup for OAuth2 Client ID and Client Secret')
-    .option('--client-id <id>', 'Google Cloud Client ID')
-    .option('--client-secret <secret>', 'Google Cloud Client Secret')
+    .description('Interactively set up OAuth2 Client ID and Client Secret')
+    .option('--client-id <id>', 'Google Cloud OAuth2 Client ID')
+    .option('--client-secret <secret>', 'Google Cloud OAuth2 Client Secret')
     .action(async (options) => {
       let { clientId, clientSecret } = options;
 
@@ -43,11 +43,11 @@ export function registerAuthCommands(program: Command) {
 
   authCmd
     .command('login')
-    .description('Google AdMob 계정 로그인')
-    .option('--no-browser', '브라우저를 열지 않고 인증 코드를 직접 입력합니다')
+    .description('Log in to your Google AdMob account via OAuth2')
+    .option('--headless', 'Start login in headless mode (no browser, manual code entry)')
     .action(async (options) => {
       try {
-        await auth.login(options.noBrowser);
+        await auth.login(options.headless);
         process.exit(0);
       } catch (error: any) {
         console.error(chalk.red(`\nLogin failed: ${error.message}`));
@@ -57,21 +57,21 @@ export function registerAuthCommands(program: Command) {
 
   authCmd
     .command('status')
-    .description('현재 인증 상태 확인')
+    .description('Show current authentication status')
     .action(() => {
       const creds = tokenStore.getCredentials();
       const token = tokenStore.getToken();
-      
-      console.log(chalk.bold('\n[인증 상태]'));
-      console.log(`- Credentials: ${creds ? chalk.green('설정됨') : chalk.red('설정 안 됨')}`);
-      console.log(`- Token: ${token ? chalk.green('로그인됨') : chalk.red('로그인 안 됨')}`);
+
+      console.log(chalk.bold('\n[Authentication Status]'));
+      console.log(`  Credentials : ${creds ? chalk.green('Configured') : chalk.red('Not Configured')}`);
+      console.log(`  Token       : ${token ? chalk.green('Logged In') : chalk.red('Not Logged In')}`);
     });
 
   authCmd
     .command('logout')
-    .description('저장된 토큰 및 설정 삭제')
+    .description('Clear all stored credentials and tokens')
     .action(() => {
       tokenStore.clear();
-      console.log(chalk.yellow('모든 인증 정보가 삭제되었습니다.'));
+      console.log(chalk.yellow('All credentials and tokens have been removed.'));
     });
 }

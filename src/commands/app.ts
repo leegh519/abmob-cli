@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import chalk from 'chalk';
 
 export function registerAppCommands(program: Command) {
-  const appCmd = program.command('app').description('AdMob 앱 관리');
+  const appCmd = program.command('app').description('Manage AdMob apps');
 
   appCmd
     .command('list <parent>')

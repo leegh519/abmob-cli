@@ -3,14 +3,14 @@ import { reports } from '../api/reports.js';
 import chalk from 'chalk';
 
 export function registerReportCommands(program: Command) {
-  const reportCmd = program.command('report').description('수익 리포트 조회');
+  const reportCmd = program.command('report').description('Generate AdMob revenue reports');
 
   reportCmd
     .command('network <parent>')
-    .description('네트워크 리포트 생성 (예: accounts/pub-123...)')
-    .requiredOption('--start-date <date>', '시작 날짜 (YYYY-MM-DD)')
-    .requiredOption('--end-date <date>', '종료 날짜 (YYYY-MM-DD)')
-    .option('--json', 'JSON 형식으로 출력')
+    .description('Generate a network report (e.g., accounts/pub-123...)')
+    .requiredOption('--start-date <date>', 'Start date (YYYY-MM-DD)')
+    .requiredOption('--end-date <date>', 'End date (YYYY-MM-DD)')
+    .option('--json', 'Output in JSON format (default)')
     .action(async (parent, options) => {
       try {
         const spec = {

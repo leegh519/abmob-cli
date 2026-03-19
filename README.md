@@ -34,8 +34,10 @@ admob auth setup
 ```bash
 admob auth login
 ```
-
-## Usage
+- For headless/server environments (e.g., SSH), use the `--headless` flag to manually enter the authorization code:
+```bash
+admob auth login --headless
+```
 
 ### List Accounts
 ```bash

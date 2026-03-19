@@ -3,18 +3,20 @@ import { OAuth2Client } from 'google-auth-library';
 import http from 'http';
 import url from 'url';
 import open from 'open';
-import { tokenStore, Credentials, Token } from './token-store.js';
+import * as readline from 'readline';
+import { tokenStore } from './token-store.js';
 import chalk from 'chalk';
 import ora from 'ora';
 
 const SCOPES = ['https://www.googleapis.com/auth/admob.readonly', 'https://www.googleapis.com/auth/admob.report'];
 const PORT = 3000;
 const REDIRECT_URI = `http://localhost:${PORT}/oauth2callback`;
+const OOB_REDIRECT_URI = 'urn:ietf:wg:oauth:2.0:oob';
 
 export class AdMobAuth {
   private oauth2Client: OAuth2Client | null = null;
 
-  async getClient(): Promise<OAuth2Client> {
+  async getClient(headless = false): Promise<OAuth2Client> {
     if (this.oauth2Client) return this.oauth2Client;
 
     const creds = tokenStore.getCredentials();
@@ -22,10 +24,12 @@ export class AdMobAuth {
       throw new Error('No credentials found. Please run "admob auth setup" first.');
     }
 
+    const redirectUri = REDIRECT_URI;
+
     this.oauth2Client = new google.auth.OAuth2(
       creds.clientId,
       creds.clientSecret,
-      REDIRECT_URI
+      redirectUri
     );
 
     const token = tokenStore.getToken();
@@ -42,42 +46,58 @@ export class AdMobAuth {
     return this.oauth2Client;
   }
 
-  async login(noBrowser = false): Promise<void> {
+  async login(headless = false): Promise<void> {
     const creds = tokenStore.getCredentials();
     if (!creds) {
       throw new Error('No credentials found. Please run "admob auth setup" first.');
     }
 
-    const client = await this.getClient();
+    if (headless) {
+      // Headless mode: print URL and prompt for auth code
+      const client = await this.getClient(true);
+      const authorizeUrl = client.generateAuthUrl({
+        access_type: 'offline',
+        scope: SCOPES,
+        prompt: 'consent'
+      });
+
+      console.log(chalk.bold('\n[Headless Authentication]'));
+      console.log('Open the following URL in your browser and complete the login:');
+      console.log(chalk.cyan('\n' + authorizeUrl + '\n'));
+
+      const code = await this.promptForCode();
+      const { tokens } = await client.getToken(code);
+      client.setCredentials(tokens);
+      tokenStore.saveToken(tokens as any);
+      console.log(chalk.green('\nLogin successful!'));
+      process.exit(0);
+    }
+
+    // Browser mode: start local callback server
+    const client = await this.getClient(false);
     const authorizeUrl = client.generateAuthUrl({
       access_type: 'offline',
       scope: SCOPES,
       prompt: 'consent'
     });
 
-    if (noBrowser) {
-      console.log(chalk.yellow('\nHeading browserless? Copy this URL to your browser for authentication:'));
-      console.log(chalk.cyan(authorizeUrl));
-      return;
-    }
-
     const spinner = ora('Opening browser for authentication...').start();
-    
+
     return new Promise((resolve, reject) => {
       const server = http.createServer(async (req, res) => {
         try {
           const urlObj = new url.URL(req.url!, `http://localhost:${PORT}`);
           if (urlObj.pathname === '/oauth2callback') {
             const code = urlObj.searchParams.get('code');
-            
+
             if (code) {
               res.writeHead(200, { 'Content-Type': 'text/html' });
               res.end('<h1>Authentication Successful!</h1><p>You can close this tab and return to the terminal.</p>');
-              
+
               const { tokens } = await client.getToken(code);
               client.setCredentials(tokens);
               tokenStore.saveToken(tokens as any);
-              
+
               spinner.succeed(chalk.green('Login successful!'));
               server.close();
               // server.close() waits for keep-alive connections which may never drop.
@@ -90,29 +110,52 @@ export class AdMobAuth {
             }
           }
         } catch (e) {
-          spinner.fail(chalk.red('Login failed during callback processing'));
+          spinner.fail(chalk.red('Login failed during callback processing.'));
           res.writeHead(500);
           res.end('Internal Server Error');
           reject(e);
         }
       }).listen(PORT, () => {
         // @ts-ignore
-        server.unref(); // Allow the process to exit even if the server is still "listening"
+        server.unref();
 
         open(authorizeUrl).catch(() => {
-          spinner.warn('Could not open browser. Please visit the URL below manually:');
+          spinner.warn('Could not open browser automatically.');
+          spinner.stop();
+          console.log('Please open the following URL manually:');
           console.log(chalk.cyan(authorizeUrl));
         });
       });
     });
   }
 
-  async loginWithCode(code: string): Promise<void> {
-    const client = await this.getClient();
-    const { tokens } = await client.getToken(code);
-    client.setCredentials(tokens);
-    tokenStore.saveToken(tokens as any);
-    console.log(chalk.green('인증 코드로 로그인 성공!'));
+  private promptForCode(): Promise<string> {
+    return new Promise((resolve) => {
+      const rl = readline.createInterface({
+        input: process.stdin,
+        output: process.stdout
+      });
+      rl.question(chalk.yellow('Enter the authorization code (or the full redirect URL) from your browser: '), (input) => {
+        rl.close();
+        let code = input.trim();
+        
+        // If the user pastes the full URL (e.g., http://localhost:3000/?code=...)
+        if (code.startsWith('http')) {
+          try {
+            const urlObj = new url.URL(code);
+            const extractedCode = urlObj.searchParams.get('code');
+            if (extractedCode) {
+              code = extractedCode;
+              console.log(chalk.gray(`Extracted code from URL: ${code.substring(0, 10)}...`));
+            }
+          } catch (e) {
+            // Not a valid URL, treat as direct code
+          }
+        }
+        
+        resolve(code);
+      });
+    });
   }
 }
 

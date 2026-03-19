@@ -32,8 +32,10 @@ admob auth setup
 ```bash
 admob auth login
 ```
-
-## 사용법
+- 브라우저를 열 수 없는 환경(SSH 서버 등)에서는 `--headless` 플래그를 사용하여 수동으로 인증 코드를 입력할 수 있습니다:
+```bash
+admob auth login --headless
+```
 
 ### 계정 목록 조회
 ```bash

@@ -4,11 +4,11 @@ import Table from 'cli-table3';
 import chalk from 'chalk';
 
 export function registerAccountCommands(program: Command) {
-  const accountCmd = program.command('account').description('AdMob 계정 관리');
+  const accountCmd = program.command('account').description('Manage AdMob accounts');
 
   accountCmd
     .command('list')
-    .description('List AdMob publisher accounts')
+    .description('List all authorized AdMob publisher accounts')
     .option('--table', 'Output in table format')
     .option('--json', 'Output in JSON format (default)')
     .action(async (options) => {
@@ -35,14 +35,14 @@ export function registerAccountCommands(program: Command) {
 
   accountCmd
     .command('get <name>')
-    .description('계정 상세 정보 조회 (예: accounts/pub-123...)')
-    .option('--json', 'JSON 형식으로 출력')
+    .description('Get details of a specific account (e.g., accounts/pub-123...)')
+    .option('--json', 'Output in JSON format (default)')
     .action(async (name, options) => {
       try {
         const data = await accounts.get(name);
         console.log(JSON.stringify(data, null, 2));
       } catch (error: any) {
-        console.error(chalk.red(`계정 정보 조회 실패: ${error.message}`));
+        console.error(chalk.red(`Failed to get account: ${error.message}`));
       }
     });
 }

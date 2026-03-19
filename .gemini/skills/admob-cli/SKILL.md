@@ -32,4 +32,4 @@ All commands return **JSON by default**. Do NOT add `--json` unless necessary.
 - Date format: `YYYY-MM-DD`
 
 ## Authentication
-If a "No credentials" error occurs, ask the user to run `admob auth setup` and `admob auth login` in their terminal.
+If a "No credentials" error occurs, ask the user to run `admob auth setup` and `admob auth login` (or `admob auth login --headless` for remote servers) in their terminal.
